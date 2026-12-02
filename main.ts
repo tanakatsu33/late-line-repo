@@ -19,6 +19,15 @@ const MAX_CHARS = 140;
 // Any Unicode line terminator would break the single-line rule.
 const LINE_BREAK = /[\n\r\v\f\u0085\u2028\u2029]/;
 
+/** Counts Unicode code points without allocating an intermediate array. */
+function countCodePoints(text: string): number {
+  let count = 0;
+  for (const _ of text) {
+    count += 1;
+  }
+  return count;
+}
+
 /** Throws unless the entry is one non-blank line of MIN_CHARS..MAX_CHARS code points. */
 function validateEntry(text: string): void {
   if (text.trim() === "") {
@@ -27,7 +36,7 @@ function validateEntry(text: string): void {
   if (LINE_BREAK.test(text)) {
     throw new Error("entry must be a single line");
   }
-  const length = [...text].length; // code points, so "—" counts as one
+  const length = countCodePoints(text);
   if (length < MIN_CHARS || length > MAX_CHARS) {
     throw new Error(`entry must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${length}`);
   }
@@ -39,5 +48,9 @@ function writeEntry(file: string, text: string): void {
   writeFileSync(file, text, "utf8");
 }
 
-validateEntry(ENTRY);
-writeEntry(OUTPUT_FILE, ENTRY);
+function main(): void {
+  validateEntry(ENTRY);
+  writeEntry(OUTPUT_FILE, ENTRY);
+}
+
+main();
